@@ -7,7 +7,6 @@ class Tile {
         this.size=size;
         this.isMine=false;
         this.num=0;
-        this.numColor="gray";
         this.pressed=false;
         this.revealed=false;
         this.flagged=false;
@@ -16,13 +15,14 @@ class Tile {
     drawTile() {
         if (this.revealed) {
             this.drawEmptyTile();
-            if (this.num!==0) {
+            if (this.num!==0||this.isMine) {
                 this.drawTileContents();
             }
         } else if (this.pressed) {
             this.drawEmptyTile();
         } else if (this.flagged) {
             this.drawFreshTile();
+            this.drawFlag();
         } else {
             this.drawFreshTile();
         }
@@ -33,7 +33,10 @@ class Tile {
     }
 
     drawFlag() {
-        
+        ctx.fillStyle="red";
+        ctx.beginPath();
+        ctx.arc(this.x+this.size/2, this.y+this.size/2, this.size/3, 0, 2*Math.PI);
+        ctx.fill();
     }
 
     drawEmptyTile(center="rgb(192, 192, 192)", edge="rgb(128, 128, 128)") {
@@ -47,9 +50,36 @@ class Tile {
         if (this.isMine) {
             ctx.fillStyle="black";
             ctx.beginPath();
-            ctx.arc(this.x+this.size/2, this.y+this.size/2, this.size*1/3, 0, 2*Math.PI);
+            ctx.arc(this.x+this.size/2, this.y+this.size/2, this.size/3, 0, 2*Math.PI);
+            ctx.fill();
         } else {
-            ctx.fillStyle=this.numColor;
+            switch (this.num) {
+                case 1:
+                    ctx.fillStyle="rgb(0, 0, 255)"
+                    break;
+                case 2:
+                    ctx.fillStyle="rgb(0, 128, 0)"
+                    break;
+                case 3:
+                    ctx.fillStyle="rgb(255, 0, 0)"
+                    break;
+                case 4:
+                    ctx.fillStyle="rgb(0, 0, 128)"
+                    break;
+                case 5:
+                    ctx.fillStyle="rgb(128, 0, 0)"
+                    break;
+                case 6:
+                    ctx.fillStyle="rgb(0, 128, 128)"
+                    break;
+                case 7:
+                    ctx.fillStyle="rgb(0, 0, 0)"
+                    break;
+                case 8:
+                    ctx.fillStyle="rgb(128, 128, 128)"
+                    break;
+            }
+            ctx.font="bold 24px 'Press Start 2P'";
             ctx.textAlign="center";
             ctx.textBaseline="middle";
             ctx.fillText(String(this.num), this.x+this.size/2, this.y+this.size/2);
