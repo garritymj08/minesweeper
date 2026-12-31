@@ -1,9 +1,11 @@
 //@ts-check
 class Tile {
 
-    constructor(x, y, size) {
+    constructor(x, y, row, column, size) {
         this.x=x;
         this.y=y;
+        this.row=row;
+        this.column=column
         this.size=size;
         this.isMine=false;
         this.num=0;
