@@ -35,9 +35,48 @@ class Tile {
     }
 
     drawFlag() {
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.scale(this.size, this.size);
         ctx.fillStyle="red";
         ctx.beginPath();
-        ctx.arc(this.x+this.size/2, this.y+this.size/2, this.size/3, 0, 2*Math.PI);
+        for (let i=0.22; i<=0.55; i+=0.01) {
+            let y=0.225+0.0175*Math.sin(i*20*Math.PI/3)
+            ctx.lineTo(i, y);
+        }
+        for (let i=0.54; i>=0.21; i-=0.01) {
+            let y=0.475+0.0175*Math.sin(i*20*Math.PI/3)
+            ctx.lineTo(i, y);
+        }
+        ctx.lineTo(0.22, 0.225);
+        ctx.fill();
+        ctx.fillStyle="black";
+        ctx.fillRect(0.535, 0.19, 0.1, 0.6);
+        ctx.beginPath();
+        ctx.arc(0.585, 0.19, 0.05, Math.PI, 0);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(0.5, 1.05, 0.35, 7*Math.PI/6, 11*Math.PI/6)
+        ctx.fill();
+        ctx.restore();
+    }
+
+    drawMine() {
+        ctx.fillStyle="black";
+        ctx.beginPath();
+        ctx.ellipse(this.x+this.size/2, this.y+this.size/2, this.size/20, this.size*0.425, 0, 0, 2*Math.PI);
+        ctx.ellipse(this.x+this.size/2, this.y+this.size/2, this.size/20, this.size*0.425, Math.PI/4, 0, 2*Math.PI)
+        ctx.ellipse(this.x+this.size/2, this.y+this.size/2, this.size/20, this.size*0.425, 3*Math.PI/4, 0, 2*Math.PI)
+        ctx.ellipse(this.x+this.size/2, this.y+this.size/2, this.size/20, this.size*0.425, Math.PI/2, 0, 2*Math.PI);
+        ctx.fill();
+        let grad=ctx.createRadialGradient(this.x+this.size/2.5, this.y+this.size/2.5, 0, this.x+this.size/2, this.y+this.size/2, this.size/3.5);
+        grad.addColorStop(0, "rgb(160, 160, 160)");
+        grad.addColorStop(0.4, "rgb(100, 100, 100)")
+        grad.addColorStop(0.85, "rgb(20, 20, 20)")
+        grad.addColorStop(1, "rgb(2, 2, 2)");
+        ctx.fillStyle=grad;
+        ctx.beginPath();
+        ctx.arc(this.x+this.size/2, this.y+this.size/2, this.size/3.5, 0, 2*Math.PI);
         ctx.fill();
     }
 
@@ -50,10 +89,7 @@ class Tile {
 
     drawTileContents() {
         if (this.isMine) {
-            ctx.fillStyle="black";
-            ctx.beginPath();
-            ctx.arc(this.x+this.size/2, this.y+this.size/2, this.size/3, 0, 2*Math.PI);
-            ctx.fill();
+            this.drawMine();
         } else {
             switch (this.num) {
                 case 1:

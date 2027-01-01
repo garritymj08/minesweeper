@@ -1,7 +1,9 @@
 //@ts-check
 const canvas=/** @type {HTMLCanvasElement} */ (document.getElementById("c"));
 const ctx=canvas.getContext("2d");
+history.scrollRestoration="manual";
 ctx.imageSmoothingEnabled=false;
+canvas.style.display="block";
 
 class Board {
     
@@ -14,8 +16,8 @@ class Board {
         this.numFlagged=0;
         this.width=this.columns*this.tileSize+2*this.borderSize;
         this.height=this.rows*this.tileSize+8*this.borderSize;
-        this.x=(window.innerWidth-this.width)/2
-        this.y=Math.max(0, (window.innerHeight-1.25*this.height)/2);
+        this.x=(canvasWidth-this.width)/2
+        this.y=Math.max(0, (canvasHeight-this.height)/2-100);
         this.tiles=[];
         for (let i=0; i<rows; i++) {
             this.tiles.push([]);
@@ -26,8 +28,8 @@ class Board {
     }
 
     reposition() {
-        this.x=(window.innerWidth-this.width)/2;
-        this.y=Math.max(0, (window.innerHeight-1.25*this.height)/2);
+        this.x=(canvasWidth-this.width)/2;
+        this.y=Math.max(0, (canvasHeight-this.height)/2-100);
         for (let i=0; i<this.rows; i++) {
             for (let j=0; j<this.columns; j++) {
                 this.tiles[i][j].x=j*32+this.x+this.borderSize;
@@ -54,7 +56,7 @@ class Board {
                 t.drawTile();
             }
         }
-        menuB.x=(window.innerWidth-200)/2;
+        menuB.x=(canvasWidth-200)/2;
         menuB.y=this.y+this.height+50;
         drawMenuButton();
     }
@@ -127,12 +129,47 @@ class Board {
         this.tiles[r][c].revealed=true;
         if (this.tiles[r][c].isMine) {
             gamePhase=GamePhases.LOST;
+        } else if (this.numRevealed()==(this.rows*this.columns)-this.mines) {
+            gamePhase=GamePhases.WON;
+            for (const row of this.tiles) {
+                for (const t of row) {
+                    if (t.isMine&&!t.flagged) {
+                        t.flagged=true;
+                        this.numFlagged++;
+                    }
+                }
+            }
+            switch (gameMode) {
+                case GameModes.EASY:
+                    if (typeof highScores.beginner=="string"||(typeof highScores.beginner=="number"&&t<highScores.beginner)) {
+                        localStorage.setItem("beginnerHighScore", String(t));
+                        highScores.beginner=Number(localStorage.getItem("beginnerHighScore"));
+                    } 
+                    break;
+                case GameModes.MEDIUM:
+                    if (typeof highScores.intermediate=="string"||(typeof highScores.intermediate=="number"&&t<highScores.intermediate)) {
+                        localStorage.setItem("intermediateHighScore", String(t));
+                        highScores.intermediate=Number(localStorage.getItem("intermediateHighScore"));
+                    }
+                    break;
+                case GameModes.HARD:
+                    if (typeof highScores.expert=="string"||(typeof highScores.expert=="number"&&t<highScores.expert)) {
+                        localStorage.setItem("expertHighScore", String(t));
+                        highScores.expert=Number(localStorage.getItem("expertHighScore"));
+                    }
+                    break;
+                case GameModes.CUSTOM:
+                    if (localStorage.getItem(customRows+"x"+customColumns+"+"+customMines)==null||t<Number(localStorage.getItem(customRows+"x"+customColumns+"+"+customMines))) {
+                        localStorage.setItem(customRows+"x"+customColumns+"+"+customMines, String(t));
+                    }
+                    break;
+            }
         }
         if (this.tiles[r][c].num==0&&!this.tiles[r][c].isMine) {
             for (let k=-1; k<2; k++) {
                 for (let p=-1; p<2; p++) {
                     try {
-                        if (!this.tiles[r+k][c+p].revealed&&!this.tiles[r+k][c+p].isMine) {
+                        if (!this.tiles[r+k][c+p].revealed&&!this.tiles[r+k][c+p].isMine&&!this.tiles[r+k][c+p].flagged) {
                             this.reveal(r+k, c+p);
                         }
                     } catch {
@@ -141,57 +178,36 @@ class Board {
                 }
             }
         }
-        if (this.numRevealed()==(this.rows*this.columns)-this.mines) {
-            gamePhase=GamePhases.WON;
-            for (const row of this.tiles) {
-                for (const t of row) {
-                    if (t.isMine) {
-                        t.flagged=true;
-                    }
-                }
-            }
-            switch (gameMode) {
-                case GameModes.EASY:
-                    if (typeof highScores.beginner=="string"||(typeof highScores.beginner=="number"&&t>highScores.beginner)) {
-                        localStorage.setItem("beginnerHighScore", String(t));
-                        highScores.beginner=localStorage.getItem("beginnerHighScore");
-                    } 
-                    break;
-                case GameModes.MEDIUM:
-                    if (typeof highScores.intermediate=="string"||(typeof highScores.intermediate=="number"&&t>highScores.intermediate)) {
-                        localStorage.setItem("intermediateHighScore", String(t));
-                        highScores.intermediate=localStorage.getItem("intermediateHighScore");
-                    }
-                    break;
-                case GameModes.HARD:
-                    if (typeof highScores.expert=="string"||(typeof highScores.expert=="number"&&t>highScores.expert)) {
-                        localStorage.setItem("expertHighScore", String(t));
-                        highScores.expert=localStorage.getItem("expertHighScore");
-                    }
-                    break;
-                case GameModes.CUSTOM:
-                    if (localStorage.getItem(customRows+"x"+customColumns+"+"+customMines)==null||(typeof localStorage.getItem(customRows+"x"+customColumns+"+"+customMines)=="number"&&t>Number(localStorage.getItem(customRows+"x"+customColumns+"+"+customMines)))) {
-                        localStorage.setItem(customRows+"x"+customColumns+"+"+customMines, String(t));
-                    }
-                    break;
-            }
-        }
     }
 
 }
 
-canvas.addEventListener("contextmenu", (e)=>{
-    e.preventDefault();
-})
-
 window.addEventListener("resize", ()=>{
-    canvas.width=window.innerWidth*devicePixelRatio;
-    canvas.height=window.innerHeight*devicePixelRatio;
-    canvas.style.width=window.innerWidth+"px";
-    canvas.style.height=window.innerHeight+"px";
+    if (gamePhase==GamePhases.MENU) {
+        canvasWidth=Math.max(visualViewport.width, titleBoardWidth*2.5);
+        canvasHeight=Math.max(visualViewport.height, 75+customButtonHeight+362.5+titleBoardHeight);
+        canvas.style.width=canvasWidth+"px";
+        canvas.style.height=canvasHeight+"px";
+        canvasWidth=Math.max(visualViewport.width, titleBoardWidth*2.5);
+        canvasHeight=Math.max(visualViewport.height, 75+customButtonHeight+362.5+titleBoardHeight);
+        canvas.style.width=canvasWidth+"px";
+        canvas.style.height=canvasHeight+"px";
+    } else if (gamePhase==GamePhases.PLAYING||gamePhase==GamePhases.WON||gamePhase==GamePhases.LOST) {
+        canvasWidth=Math.max(visualViewport.width, board.width+200);
+        canvasHeight=Math.max(visualViewport.height, board.height+300);
+        canvas.style.width=canvasWidth+"px";
+        canvas.style.height=canvasHeight+"px";
+        canvasWidth=Math.max(visualViewport.width, board.width+200);
+        canvasHeight=Math.max(visualViewport.height, board.height+300);
+        canvas.style.width=canvasWidth+"px";
+        canvas.style.height=canvasHeight+"px";
+    }
+    canvas.width=canvasWidth*devicePixelRatio;
+    canvas.height=canvasHeight*devicePixelRatio;
     ctx.scale(devicePixelRatio, devicePixelRatio);
-    titleX=(window.innerWidth-titleBoardWidth)/2;
-    titleY=(window.innerHeight-customButtonHeight-362.5-titleBoardHeight)/2;
+    window.scrollTo((canvasWidth-visualViewport.width)/2, (canvasHeight-visualViewport.height)/2);
+    titleX=(canvasWidth-titleBoardWidth)/2;
+    titleY=(canvasHeight-customButtonHeight-362.5-titleBoardHeight)/2;
     drawBackground();
     if (gamePhase==GamePhases.MENU) {
         defineMenuButtons();
@@ -207,8 +223,8 @@ window.addEventListener("resize", ()=>{
 })
 
 window.addEventListener("mousemove", (e)=>{
-    mouse.x=e.clientX;
-    mouse.y=e.clientY;
+    mouse.x=e.offsetX;
+    mouse.y=e.offsetY;
     if (gamePhase==GamePhases.MENU) {
         o.fill(false);
         if (contains(mouse.x, mouse.y, customB.x+customB.width*0.9/16+1, customB.y+customB.height/1.48, customB.width/8-2, customB.width/8-2)) {
@@ -295,9 +311,9 @@ window.addEventListener("mousemove", (e)=>{
 })
 
 window.addEventListener("mousedown", (e)=>{
-    mouse.x=e.clientX;
-    mouse.y=e.clientY;
-    if (gamePhase==GamePhases.MENU) {
+    mouse.x=e.offsetX;
+    mouse.y=e.offsetY;
+    if (e.button===0&&gamePhase==GamePhases.MENU) {
         p.fill(false);
         for (let i=0; i<12; i++) {
             if (o[i]) {
@@ -320,7 +336,7 @@ window.addEventListener("mousedown", (e)=>{
         }
         drawMenuButtons();
     } else if (gamePhase==GamePhases.PLAYING||gamePhase==GamePhases.LOST||gamePhase==GamePhases.WON) {
-        if (menuB.o) {
+        if (e.button===0&&menuB.o) {
             menuB.p=true;
             drawMenuButton();
         }
@@ -348,9 +364,11 @@ window.addEventListener("mousedown", (e)=>{
                 if (!board.tiles[i][j].flagged&&!board.tiles[i][j].revealed) {
                     board.tiles[i][j].flagged=true;
                     board.numFlagged++;
+                    board.draw();
                 } else if (!board.tiles[i][j].revealed) {
                     board.tiles[i][j].flagged=false;
                     board.numFlagged--;
+                    board.draw();
                 }
             }
         }
@@ -358,9 +376,9 @@ window.addEventListener("mousedown", (e)=>{
 });
 
 window.addEventListener("mouseup", (e)=>{
-    mouse.x=e.clientX;
-    mouse.y=e.clientY;
-    if (gamePhase==GamePhases.MENU) {
+    mouse.x=e.offsetX;
+    mouse.y=e.offsetY;
+    if (e.button===0&&gamePhase==GamePhases.MENU) {
         if (p[0]) {
             customRows+=10;
         } else if (p[1]) {
@@ -411,7 +429,7 @@ window.addEventListener("mouseup", (e)=>{
             startPlaying();
         }
         drawMenuButtons();
-    } else if (gamePhase==GamePhases.PLAYING||gamePhase==GamePhases.WON||gamePhase==GamePhases.LOST) {
+    } else if (e.button===0&&gamePhase==GamePhases.PLAYING||gamePhase==GamePhases.WON||gamePhase==GamePhases.LOST) {
         if (menuB.p) {
             menuB.o=false;
             menuB.p=false;
@@ -476,10 +494,10 @@ function drawSmileyFace(x, y, radius) {
 
 function drawBackground() {
     let backgroundTiles=[];
-    for (let i=0; i<=window.innerHeight/backgroundTileSize+backgroundTileSize/2; i++) {
+    for (let i=0; i<=canvasHeight/backgroundTileSize+backgroundTileSize/2; i++) {
         backgroundTiles.push([]);
-        for (let j=0; j<=window.innerWidth/backgroundTileSize+backgroundTileSize/2; j++) {
-            backgroundTiles[i][j]=new Tile(j*backgroundTileSize+(window.innerWidth%backgroundTileSize)/2-backgroundTileSize, i*backgroundTileSize+(window.innerHeight%backgroundTileSize)/2-backgroundTileSize, j, i, backgroundTileSize);
+        for (let j=0; j<=canvasWidth/backgroundTileSize+backgroundTileSize/2; j++) {
+            backgroundTiles[i][j]=new Tile(j*backgroundTileSize+(canvasWidth%backgroundTileSize)/2-backgroundTileSize, i*backgroundTileSize+(canvasHeight%backgroundTileSize)/2-backgroundTileSize, j, i, backgroundTileSize);
         }
     }
     for (const row of backgroundTiles) {
@@ -487,8 +505,8 @@ function drawBackground() {
             b.drawFreshTile();
         }
     }
-    ctx.fillStyle="rgb(5, 5, 5, 0.7)";
-    ctx.fillRect(0, 0, window.innerWidth, window.innerHeight);
+    ctx.fillStyle="rgb(0, 0, 0, 0.7)";
+    ctx.fillRect(0, 0, canvasWidth, canvasHeight);
 }
 
 function shuffle(arr, length=arr.length) {
@@ -568,7 +586,7 @@ function drawTitle() {
     ctx.font="42px 'Press Start 2P'";
     ctx.textAlign="center";
     ctx.textBaseline="middle";
-    ctx.fillText("MINESWEEPER", window.innerWidth/2, titleY+titleBoardHeight/2);
+    ctx.fillText("MINESWEEPER", canvasWidth/2, titleY+titleBoardHeight/2);
 }
 
 async function loadSegmentedFont() {
@@ -600,10 +618,10 @@ function drawCounter(x, y, width, height, num, digits, size) {
 }
 
 function defineMenuButtons() {
-    easyB={width: buttonWidth, height: 75, x: (window.innerWidth-buttonWidth)/2, y: titleY+titleBoardHeight+62.5, t: "Beginner", p: false, o: false, r: 9, c: 9, m: 10, s: 27, gm: GameModes.EASY};
-    mediumB={width: buttonWidth, height: 75, x: (window.innerWidth-buttonWidth)/2, y: easyB.y+100, t: "Intermediate", p: false, o: false, r: 16, c: 16, m: 40, s:20, gm: GameModes.MEDIUM};
-    hardB={width: buttonWidth, height: 75, x: (window.innerWidth-buttonWidth)/2, y: easyB.y+200, t: "Expert", p: false, o: false, r: 16, c: 30, m: 99, s:28, gm: GameModes.HARD};
-    customB={width: buttonWidth, height: customButtonHeight, x: (window.innerWidth-buttonWidth)/2, y: easyB.y+300, t: "Custom", p: false, o: false, r: customRows, c: customColumns, m: customMines, s:28, gm: GameModes.CUSTOM};
+    easyB={width: buttonWidth, height: 75, x: (canvasWidth-buttonWidth)/2, y: titleY+titleBoardHeight+62.5, t: "Beginner", p: false, o: false, r: 9, c: 9, m: 10, s: 27, gm: GameModes.EASY};
+    mediumB={width: buttonWidth, height: 75, x: (canvasWidth-buttonWidth)/2, y: easyB.y+100, t: "Intermediate", p: false, o: false, r: 16, c: 16, m: 40, s:20, gm: GameModes.MEDIUM};
+    hardB={width: buttonWidth, height: 75, x: (canvasWidth-buttonWidth)/2, y: easyB.y+200, t: "Expert", p: false, o: false, r: 16, c: 30, m: 99, s:28, gm: GameModes.HARD};
+    customB={width: buttonWidth, height: customButtonHeight, x: (canvasWidth-buttonWidth)/2, y: easyB.y+300, t: "Custom", p: false, o: false, r: customRows, c: customColumns, m: customMines, s:28, gm: GameModes.CUSTOM};
     mbuttons=[easyB, mediumB, hardB];
 }
 
@@ -613,7 +631,7 @@ function drawMenuButtons() {
         drawMenuPlates();
         drawTitle();
         for (const b of mbuttons) {
-            b.x=(window.innerWidth-buttonWidth)/2
+            b.x=(canvasWidth-buttonWidth)/2
             if (b.p) {
                 draw3D(b.x-3, b.y-3, b.width+6, b.height+6, darkGray, gray, lightGray);
                 draw3D(b.x, b.y, b.width, b.height, darkGray, gray, lightGray);
@@ -625,31 +643,28 @@ function drawMenuButtons() {
             ctx.font=b.s+"px 'Press Start 2P'";
             ctx.textAlign="center";
             ctx.textBaseline="middle";
-            ctx.fillText(b.t, window.innerWidth/2, b.y+b.height/2);
+            ctx.fillText(b.t, canvasWidth/2, b.y+b.height/2);
         }
         drawCustomButton();
     }
 }
 
-function drawPlusOrMinusButton(x, y, w, h, t="", p=false) {
+function drawPlusOrMinusButton(x, y, w, h, t, p=false) {
     if (p) {
         draw3D(x, y, w, h, darkGray, gray, lightGray);
     } else {
         draw3D(x, y, w, h);
     }
-    ctx.strokeStyle="black";
-    ctx.beginPath();
-    if (t=="plus") {
-        ctx.moveTo(x+w/2, y+5);
-        ctx.lineTo(x+w/2, y+h-5);
-    }
-    ctx.moveTo(x+4.5, y+h/2);
-    ctx.lineTo(x+w-4.5, y+h/2);
-    ctx.stroke();
+    ctx.fillStyle="black";
+    ctx.font="8px 'Press Start 2P'";
+    ctx.textAlign="center";
+    ctx.textBaseline="middle";
+    ctx.fillText(t, x+w/2, y+h/2);
+    
 }
 
 function drawCustomButton() {
-    customB.x=(window.innerWidth-buttonWidth)/2
+    customB.x=(canvasWidth-buttonWidth)/2
     if (customB.p) {
         draw3D(customB.x-3, customB.y-3, customB.width+6, customB.height+6, darkGray, gray, lightGray);
         draw3D(customB.x, customB.y, customB.width, customB.height, darkGray, gray, lightGray);
@@ -661,7 +676,7 @@ function drawCustomButton() {
     ctx.font=customB.s+"px 'Press Start 2P'";
     ctx.textAlign="center";
     ctx.textBaseline="middle";
-    ctx.fillText(customB.t, window.innerWidth/2, customB.y+customB.height/7.5);
+    ctx.fillText(customB.t, canvasWidth/2, customB.y+customB.height/7.5);
     draw3D(customB.x+customB.width*1/16-3.5, customB.y+customB.height/2.6-3.5, customB.width/4+7, customB.height/4+7, darkGray, gray, lightGray);
     draw3D(customB.x+customB.width*6/16-3.5, customB.y+customB.height/2.6-3.5, customB.width/4+7, customB.height/4+7, darkGray, gray, lightGray);
     draw3D(customB.x+customB.width*11/16-3.5, customB.y+customB.height/2.45-3.5, customB.width/4+7, customB.height/5+7, darkGray, gray, lightGray);
@@ -677,10 +692,10 @@ function drawCustomButton() {
     ctx.font="14px 'Press Start 2P'";
     ctx.fillText("Mines", customB.x+customB.width*13.1/16, customB.y+customB.height/3.25);
     for (let i=0; i<3; i++) {
-        drawPlusOrMinusButton(customB.x+customB.width*(0.9+5*i)/16+1, customB.y+customB.height/1.48, customB.width/8-2, customB.width/8-2, "plus", p[4*i]);
-        drawPlusOrMinusButton(customB.x+customB.width*(0.9+5*i)/16+1, customB.y+customB.height/1.20875, customB.width/8-2, customB.width/8-2, "", p[1+4*i]);
-        drawPlusOrMinusButton(customB.x+customB.width*(3.1+5*i)/16+1, customB.y+customB.height/1.48, customB.width/8-2, customB.width/8-2, "plus", p[2+4*i]);
-        drawPlusOrMinusButton(customB.x+customB.width*(3.1+5*i)/16+1, customB.y+customB.height/1.20875, customB.width/8-2, customB.width/8-2, "", p[3+4*i]);
+        drawPlusOrMinusButton(customB.x+customB.width*(0.9+5*i)/16+1, customB.y+customB.height/1.48, customB.width/8-2, customB.width/8-2, "+10", p[4*i]);
+        drawPlusOrMinusButton(customB.x+customB.width*(0.9+5*i)/16+1, customB.y+customB.height/1.20875, customB.width/8-2, customB.width/8-2, "-10", p[1+4*i]);
+        drawPlusOrMinusButton(customB.x+customB.width*(3.1+5*i)/16+1, customB.y+customB.height/1.48, customB.width/8-2, customB.width/8-2, "+1", p[2+4*i]);
+        drawPlusOrMinusButton(customB.x+customB.width*(3.1+5*i)/16+1, customB.y+customB.height/1.20875, customB.width/8-2, customB.width/8-2, "-1", p[3+4*i]);
     }
 }
 
@@ -693,7 +708,7 @@ function contains(px, py, x, y, w, h) {
 }
 
 function drawMenuButton() {
-    menuB.x=(window.innerWidth-200)/2;
+    menuB.x=(canvasWidth-200)/2;
     if (menuB.p) {
         draw3D(menuB.x-3, menuB.y-3, menuB.width+6, menuB.height+6, darkGray, gray, lightGray);
         draw3D(menuB.x, menuB.y, menuB.width, menuB.height, darkGray, gray, lightGray);
@@ -705,12 +720,12 @@ function drawMenuButton() {
     ctx.font="27px 'Press Start 2P'";
     ctx.textAlign="center";
     ctx.textBaseline="middle";
-    ctx.fillText(menuB.t, window.innerWidth/2, menuB.y+menuB.height/2);
+    ctx.fillText(menuB.t, canvasWidth/2, menuB.y+menuB.height/2);
 }
 
 function drawMenuPlates() {
-    draw3D((window.innerWidth-buttonWidth)/2-15, easyB.y-15, buttonWidth+30, customB.y+customB.height-easyB.y+30);
-    draw3D((window.innerWidth-buttonWidth)/2-12, easyB.y-12, buttonWidth+24, customB.y+customB.height-easyB.y+24);
+    draw3D((canvasWidth-buttonWidth)/2-15, easyB.y-15, buttonWidth+30, customB.y+customB.height-easyB.y+30);
+    draw3D((canvasWidth-buttonWidth)/2-12, easyB.y-12, buttonWidth+24, customB.y+customB.height-easyB.y+24);
 }
 
 function drawHighScores() {
@@ -737,7 +752,7 @@ function drawHighScores() {
     ctx.fillText("EXPERT", baseX+highscoreBoardWidth/2, baseY+365);
     ctx.fillText("CUSTOM:", baseX+highscoreBoardWidth/2-25, baseY+477.5);
     ctx.fillText(customRows+"x"+customColumns, baseX+highscoreBoardWidth/2-50, baseY+507.5);
-    ctx.fillText(String(customMines), baseX+highscoreBoardWidth/2-50, baseY+537.5)
+    ctx.fillText(String(customMines), baseX+highscoreBoardWidth/2-50, baseY+537.5);
     draw3D(baseX+highscoreBoardWidth/2-58, baseY+155, 116, 60, darkGray, gray, lightGray);
     drawCounter(baseX+highscoreBoardWidth/2+55, baseY+158, 110, 54, highScores.beginner, 3, 45);
     draw3D(baseX+highscoreBoardWidth/2-58, baseY+267.5, 116, 60, darkGray, gray, lightGray);
@@ -751,16 +766,13 @@ function drawHighScores() {
 function goToMenu() {
     gameMode=GameModes.NONE;
     gamePhase=GamePhases.MENU;
-    customRows=9;
-    customColumns=9;
-    customMines=10;
+    window.dispatchEvent(new Event("resize"));
     drawBackground();
     drawMenuPlates();
     defineMenuButtons();
     document.fonts.load("56px 'Press Start 2P'").then(()=>{
         drawTitle();
         drawMenuButtons();
-        drawHighScores();
     })
 }
 
@@ -769,6 +781,9 @@ function startPlaying() {
     customB.p=false;
     gamePhase=GamePhases.PLAYING;
     drawBackground();
+    board.width=columns*board.tileSize+2*board.borderSize;
+    board.height=rows*board.tileSize+8*board.borderSize;
+    window.dispatchEvent(new Event("resize"));
     board=new Board(rows, columns, mines, tileSize, borderSize);
     board.draw();
 }
@@ -785,6 +800,13 @@ function timer(time) {
     }
     requestAnimationFrame(timer)
 }
+function sizeCanvas() {
+
+}
+
+canvas.addEventListener("contextmenu", (e)=>{
+    e.preventDefault();
+})
 
 const GamePhases=Object.freeze({MENU: "menu", PLAYING: "playing", LOST: "lost", WON: "won"});
 const Styles=Object.freeze({LIGHT: "light", DARK: "dark"});
@@ -807,8 +829,8 @@ let mouseInBoard=false;
 let mouseDownInBoard=false;
 let rows=0;
 let columns=0;
-let maxRows=20;
-let maxColumns=30;
+let maxRows=50;
+let maxColumns=50;
 let maxMines=999;
 let minRows=4;
 let minColumns=9;
@@ -818,34 +840,39 @@ let tileSize=32;
 let buttonWidth=250;
 let buttonHeight=75;
 let customButtonHeight=225;
-let backgroundTileSize=24;
+let backgroundTileSize=32;
 let borderSize=16;
 let style=Styles.LIGHT;
 /** @type {string} */ let gamePhase=GamePhases.MENU;
 /** @type {string} */ let gameMode;
-let board=new Board(rows, columns, mines, tileSize, borderSize);
 let titleBoardWidth=500;
 let titleBoardHeight=100;
-let titleX=(window.innerWidth-titleBoardWidth)/2;
-let titleY=(window.innerHeight-customButtonHeight-362.5-titleBoardHeight)/2;
+let canvasWidth=Math.max(visualViewport.width, titleBoardWidth*2.5);
+let canvasHeight=Math.max(visualViewport.height, 75+customButtonHeight+362.5+titleBoardHeight);
+let titleX=(canvasWidth-titleBoardWidth)/2;
+let titleY=(800-customButtonHeight-362.5-titleBoardHeight)/2;
 let highscoreBoardWidth=250;
 let highscoreBoardHeight=575;
-let menuB={width: 200, height: 75, x: (window.innerWidth-200)/2, y:board.y+board.height+50, t: "Menu", p: false, o: false};
-let easyB={width: buttonWidth, height: 75, x: (window.innerWidth-buttonWidth)/2, y: titleY+titleBoardHeight+62.5, t: "Beginner", p: false, o: false, r: 9, c: 9, m: 10, s: 27, gm: GameModes.EASY};
-let mediumB={width: buttonWidth, height: 75, x: (window.innerWidth-buttonWidth)/2, y: easyB.y+100, t: "Intermediate", p: false, o: false, r: 16, c: 16, m: 40, s:20, gm: GameModes.MEDIUM};
-let hardB={width: buttonWidth, height: 75, x: (window.innerWidth-buttonWidth)/2, y: easyB.y+200, t: "Expert", p: false, o: false, r: 16, c: 30, m: 99, s:28, gm: GameModes.HARD};
-let customB={width: buttonWidth, height: customButtonHeight, x: (window.innerWidth-buttonWidth)/2, y: easyB.y+300, t: "Custom", p: false, o: false, r: customRows, c: customColumns, m: customMines, s:28, gm: GameModes.CUSTOM};
+let easyB={width: buttonWidth, height: 75, x: (canvasWidth-buttonWidth)/2, y: titleY+titleBoardHeight+62.5, t: "Beginner", p: false, o: false, r: 9, c: 9, m: 10, s: 27, gm: GameModes.EASY};
+let mediumB={width: buttonWidth, height: 75, x: (canvasWidth-buttonWidth)/2, y: easyB.y+100, t: "Intermediate", p: false, o: false, r: 16, c: 16, m: 40, s:20, gm: GameModes.MEDIUM};
+let hardB={width: buttonWidth, height: 75, x: (canvasWidth-buttonWidth)/2, y: easyB.y+200, t: "Expert", p: false, o: false, r: 16, c: 30, m: 99, s:28, gm: GameModes.HARD};
+let customB={width: buttonWidth, height: customButtonHeight, x: (canvasWidth-buttonWidth)/2, y: easyB.y+300, t: "Custom", p: false, o: false, r: customRows, c: customColumns, m: customMines, s:28, gm: GameModes.CUSTOM};
 let mbuttons=[easyB, mediumB, hardB];
 let p1a=false, p1b=false, p2a=false, p2b=false, p3a=false, p3b=false, p4a=false, p4b=false, p5a=false, p5b=false, p6a=false, p6b=false, o1a=false, o1b=false, o2a=false, o2b=false, o3a=false, o3b=false, o4a=false, o4b=false, o5a=false, o5b=false, o6a=false, o6b=false;
 let p=[p1a, p1b, p2a, p2b, p3a, p3b, p4a, p4b, p5a, p5b, p6a, p6b];
 let o=[o1a, o1b, o2a, o2b, o3a, o3b, o4a, o4b, o5a, o5b, o6a, o6b];
-canvas.width=window.innerWidth*devicePixelRatio;
-canvas.height=window.innerHeight*devicePixelRatio;
-canvas.style.width=window.innerWidth+"px";
-canvas.style.height=window.innerHeight+"px";
+canvas.style.width=canvasWidth+"px";
+canvas.style.height=canvasHeight+"px";
+canvasWidth=Math.max(visualViewport.width, titleBoardWidth*2.5);
+canvasHeight=Math.max(visualViewport.height, 75+customButtonHeight+362.5+titleBoardHeight);
+canvas.width=canvasWidth*devicePixelRatio;
+canvas.height=canvasHeight*devicePixelRatio;
+canvas.style.width=canvasWidth+"px";
+canvas.style.height=canvasHeight+"px";
 ctx.scale(devicePixelRatio, devicePixelRatio);
+window.scrollTo((canvasWidth-visualViewport.width)/2, (canvasHeight-visualViewport.height)/2);
+let board=new Board(rows, columns, mines, tileSize, borderSize);
+let menuB={width: 200, height: 75, x: (canvasWidth-200)/2, y:board.y+board.height+50, t: "Menu", p: false, o: false};
 
-console.log(localStorage.getItem("beginnerHighScore"))
-console.log(highScores.beginner)
 loadSegmentedFont();
 goToMenu();
