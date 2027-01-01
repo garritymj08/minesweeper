@@ -88,11 +88,6 @@ class Board {
         return n;
     }
 
-    drawFlagCounter() {
-        let num=this.mines-this.numFlagged;
-
-    }
-
     createMines(r, c) {
         let mines=[];
         for (let row=0; row<this.rows; row++) {
@@ -777,15 +772,9 @@ function goToMenu() {
 }
 
 function startPlaying() {
-    customB.o=false;
-    customB.p=false;
     gamePhase=GamePhases.PLAYING;
-    drawBackground();
-    board.width=columns*board.tileSize+2*board.borderSize;
-    board.height=rows*board.tileSize+8*board.borderSize;
-    window.dispatchEvent(new Event("resize"));
     board=new Board(rows, columns, mines, tileSize, borderSize);
-    board.draw();
+    window.dispatchEvent(new Event("resize"));
 }
 
 function startTimer(time) {
@@ -799,9 +788,6 @@ function timer(time) {
         board.draw();
     }
     requestAnimationFrame(timer)
-}
-function sizeCanvas() {
-
 }
 
 canvas.addEventListener("contextmenu", (e)=>{
