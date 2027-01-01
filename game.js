@@ -15,7 +15,7 @@ class Board {
         this.width=this.columns*this.tileSize+2*this.borderSize;
         this.height=this.rows*this.tileSize+8*this.borderSize;
         this.x=(window.innerWidth-this.width)/2
-        this.y=(window.innerHeight-this.height)/2;
+        this.y=Math.max(0, (window.innerHeight-1.25*this.height)/2);
         this.tiles=[];
         for (let i=0; i<rows; i++) {
             this.tiles.push([]);
@@ -27,7 +27,7 @@ class Board {
 
     reposition() {
         this.x=(window.innerWidth-this.width)/2;
-        this.y=(window.innerHeight-this.height)/2;
+        this.y=Math.max(0, (window.innerHeight-1.25*this.height)/2);
         for (let i=0; i<this.rows; i++) {
             for (let j=0; j<this.columns; j++) {
                 this.tiles[i][j].x=j*32+this.x+this.borderSize;
@@ -42,6 +42,8 @@ class Board {
         draw3D(this.x+this.borderSize-3, this.y+this.borderSize-3, this.width-2*this.borderSize+6, 5*this.borderSize+6, darkGray, gray, lightGray);
         draw3D(this.x+this.width/2-2*this.borderSize, this.y+1.5*this.borderSize, 4*this.borderSize, 4*this.borderSize);
         drawSmileyFace(this.x+this.width/2, this.y+3.5*this.borderSize, 1.25*this.borderSize);
+        draw3D(this.x+2*this.borderSize-3, this.y+1.5*this.borderSize-3, 5*this.borderSize+6, 4*this.borderSize+6, darkGray, gray, lightGray);
+        draw3D(this.x+this.width-7.25*this.borderSize-3, this.y+1.5*this.borderSize-3, 5.5*this.borderSize+6, 4*this.borderSize+6, darkGray, gray, lightGray);
         drawCounter(this.x+7*this.borderSize, this.y+1.5*this.borderSize, 5*this.borderSize, 4*this.borderSize, String(this.mines-this.numFlagged), 2, 48);
         drawCounter(this.x+this.width-1.75*this.borderSize, this.y+1.5*this.borderSize, 5.5*this.borderSize, 4*this.borderSize, String(t), 3, 36);
         for (const row of this.tiles) {
@@ -147,7 +149,7 @@ class Board {
 }
 
 canvas.addEventListener("contextmenu", (e)=>{
-    e.preventDefault();
+    //e.preventDefault();
 })
 
 window.addEventListener("resize", ()=>{
@@ -156,8 +158,12 @@ window.addEventListener("resize", ()=>{
     canvas.style.width=window.innerWidth+"px";
     canvas.style.height=window.innerHeight+"px";
     ctx.scale(devicePixelRatio, devicePixelRatio);
+    titleX=(window.innerWidth-titleBoardWidth)/2;
+    titleY=(window.innerHeight-customButtonHeight-362.5-titleBoardHeight)/2;
     drawBackground();
     if (gamePhase==GamePhases.MENU) {
+        defineMenuButtons();
+        drawMenuPlates();
         drawTitle();
         drawMenuButtons();
     } else if (gamePhase==GamePhases.PLAYING||gamePhase==GamePhases.LOST||gamePhase==GamePhases.WON) {
@@ -172,38 +178,47 @@ window.addEventListener("mousemove", (e)=>{
     if (gamePhase==GamePhases.MENU) {
         o.fill(false);
         if (contains(mouse.x, mouse.y, customB.x+customB.width*0.9/16+1, customB.y+customB.height/1.48, customB.width/8-2, customB.width/8-2)) {
-            o1a=true;
+            o[0]=true;
         } else if (contains(mouse.x, mouse.y, customB.x+customB.width*0.9/16+1, customB.y+customB.height/1.20875, customB.width/8-2, customB.width/8-2)) {
-            o1b=true;
+            o[1]=true;
         } else if (contains(mouse.x, mouse.y, customB.x+customB.width*3.1/16+1, customB.y+customB.height/1.48, customB.width/8-2, customB.width/8-2)) {
-            o2a=true;
+            o[2]=true;
         } else if (contains(mouse.x, mouse.y, customB.x+customB.width*3.1/16+1, customB.y+customB.height/1.20875, customB.width/8-2, customB.width/8-2)) {
-            o2b=true;
+            o[3]=true;
         } else if (contains(mouse.x, mouse.y, customB.x+customB.width*5.9/16+1, customB.y+customB.height/1.48, customB.width/8-2, customB.width/8-2)) {
-            o3a=true;
+            o[4]=true;
         } else if (contains(mouse.x, mouse.y, customB.x+customB.width*5.9/16+1, customB.y+customB.height/1.20875, customB.width/8-2, customB.width/8-2)) {
-            o3b=true;
+            o[5]=true;
         } else if (contains(mouse.x, mouse.y, customB.x+customB.width*8.1/16+1, customB.y+customB.height/1.48, customB.width/8-2, customB.width/8-2)) {
-            o4a=true;
+            o[6]=true;
         } else if (contains(mouse.x, mouse.y, customB.x+customB.width*8.1/16+1, customB.y+customB.height/1.20875, customB.width/8-2, customB.width/8-2)) {
-            o4b=true;
+            o[7]=true;
         } else if (contains(mouse.x, mouse.y, customB.x+customB.width*10.9/16+1, customB.y+customB.height/1.48, customB.width/8-2, customB.width/8-2)) {
-            o5a=true;
+            o[8]=true;
         } else if (contains(mouse.x, mouse.y, customB.x+customB.width*10.9/16+1, customB.y+customB.height/1.20875, customB.width/8-2, customB.width/8-2)) {
-            o5b=true;
+            o[9]=true;
         } else if (contains(mouse.x, mouse.y, customB.x+customB.width*13.1/16+1, customB.y+customB.height/1.48, customB.width/8-2, customB.width/8-2)) {
-            o6a=true;
+            o[10]=true;
         } else if (contains(mouse.x, mouse.y, customB.x+customB.width*13.1/16+1, customB.y+customB.height/1.20875, customB.width/8-2, customB.width/8-2)) {
-            o6b=true;
+            o[11]=true;
+        } else {
+            p.fill(false);
         }
-        mouseOnButtonM=false;
         for (const b of mbuttons) {
-            if (mouse.x>b.x&&mouse.x<b.x+b.width&&mouse.y>b.y&&mouse.y<b.y+b.height) {
+            if (contains(mouse.x, mouse.y, b.x, b.y, b.width, b.height)) {
                 b.o=true;
-                mouseOver=b;
-                mouseOnButtonM=true;
+            } else {
+                b.o=false;
+                b.p=false;
             }
         }
+        if (contains(mouse.x, mouse.y, customB.x, customB.y, customB.width, customB.height/4)) {
+            customB.o=true;
+        } else {
+            customB.o=false;
+            customB.p=false;
+        }
+        drawMenuButtons();
     } else if (gamePhase==GamePhases.PLAYING||gamePhase==GamePhases.LOST||gamePhase==GamePhases.WON) {
         if (mouse.x>menuB.x&&mouse.x<menuB.x+menuB.width&&mouse.y>menuB.y&&mouse.y<menuB.y+menuB.height) {
             mouseOnMenuButton=true;
@@ -246,61 +261,19 @@ window.addEventListener("mousemove", (e)=>{
 window.addEventListener("mousedown", (e)=>{
     mouse={x: e.clientX, y: e.clientY};
     if (gamePhase==GamePhases.MENU) {
-        if (o1a&&contains(mouse.x, mouse.y, customB.x+customB.width*0.9/16+1, customB.y+customB.height/1.48, customB.width/8-2, customB.width/8-2)) {
-            p1a=true;
-        } else if (o1b&&contains(mouse.x, mouse.y, customB.x+customB.width*0.9/16+1, customB.y+customB.height/1.20875, customB.width/8-2, customB.width/8-2)) {
-            p1b=true;
-        } else if (o2a&&contains(mouse.x, mouse.y, customB.x+customB.width*3.1/16+1, customB.y+customB.height/1.48, customB.width/8-2, customB.width/8-2)) {
-            p2a=true;
-        } else if (o2b&&contains(mouse.x, mouse.y, customB.x+customB.width*3.1/16+1, customB.y+customB.height/1.20875, customB.width/8-2, customB.width/8-2)) {
-            p2b=true;
-        } else if (o3a&&contains(mouse.x, mouse.y, customB.x+customB.width*5.9/16+1, customB.y+customB.height/1.48, customB.width/8-2, customB.width/8-2)) {
-            p3a=true;
-        } else if (o3b&&contains(mouse.x, mouse.y, customB.x+customB.width*5.9/16+1, customB.y+customB.height/1.20875, customB.width/8-2, customB.width/8-2)) {
-            p3b=true;
-        } else if (o4a&&contains(mouse.x, mouse.y, customB.x+customB.width*8.1/16+1, customB.y+customB.height/1.48, customB.width/8-2, customB.width/8-2)) {
-            p4a=true;
-        } else if (o4b&&contains(mouse.x, mouse.y, customB.x+customB.width*8.1/16+1, customB.y+customB.height/1.20875, customB.width/8-2, customB.width/8-2)) {
-            p4b=true;
-        } else if (o5a&&contains(mouse.x, mouse.y, customB.x+customB.width*10.9/16+1, customB.y+customB.height/1.48, customB.width/8-2, customB.width/8-2)) {
-            p5a=true;
-        } else if (o5b&&contains(mouse.x, mouse.y, customB.x+customB.width*10.9/16+1, customB.y+customB.height/1.20875, customB.width/8-2, customB.width/8-2)) {
-            p5b=true;
-        } else if (o6a&&contains(mouse.x, mouse.y, customB.x+customB.width*13.1/16+1, customB.y+customB.height/1.48, customB.width/8-2, customB.width/8-2)) {
-            p6a=true;
-        } else if (o6b&&contains(mouse.x, mouse.y, customB.x+customB.width*13.1/16+1, customB.y+customB.height/1.20875, customB.width/8-2, customB.width/8-2)) {
-            p6b=true;
-        } else if (contains(mouse.x, mouse.y, customB.x, customB.y, customB.width, 50)) {
-            rows=customRows;
-            columns=customColumns;
-            mines=customMines;
-            startPlaying();
+        p.fill(false);
+        for (let i=0; i<12; i++) {
+            if (o[i]) {
+                p[i]=true;
+            }
         }
-        let buttonPressed=true;
-        if (mouseOnButtonM) {
-            switch (mouseOver) {
-                case easyB:
-                    rows=9;
-                    columns=9;
-                    mines=10;
-                    break;
-                case mediumB:
-                    rows=16;
-                    columns=16;
-                    mines=40;
-                    break;
-                case hardB:
-                    rows=16;
-                    columns=30;
-                    mines=99;
-                    break;
-                default:
-                    buttonPressed=false;
-                    break;
+        for (const b of mbuttons) {
+            if (b.o) {
+                b.p=true;
             }
-            if (buttonPressed) {
-                startPlaying();
-            }
+        }
+        if (customB.o) {
+            customB.p=true;
         }
         drawMenuButtons();
     } else if (gamePhase==GamePhases.PLAYING||gamePhase==GamePhases.LOST||gamePhase==GamePhases.WON) {
@@ -340,46 +313,51 @@ window.addEventListener("mousedown", (e)=>{
 
 window.addEventListener("mouseup", ()=>{
     if (gamePhase==GamePhases.MENU) {
-        if (p1a&&contains(mouse.x, mouse.y, customB.x+customB.width*0.9/16+1, customB.y+customB.height/1.48, customB.width/8-2, customB.width/8-2)) {
+        if (p[0]) {
             customRows+=10;
-            p1a=false;
-        } else if (p1b&&contains(mouse.x, mouse.y, customB.x+customB.width*0.9/16+1, customB.y+customB.height/1.20875, customB.width/8-2, customB.width/8-2)) {
+        } else if (p[1]) {
             customRows-=10;
-            p1b=false;
-        } else if (p2a&&contains(mouse.x, mouse.y, customB.x+customB.width*3.1/16+1, customB.y+customB.height/1.48, customB.width/8-2, customB.width/8-2)) {
+        } else if (p[2]) {
             customRows++;
-            p2a=false;
-        } else if (p2b&&contains(mouse.x, mouse.y, customB.x+customB.width*3.1/16+1, customB.y+customB.height/1.20875, customB.width/8-2, customB.width/8-2)) {
+        } else if (p[3]) {
             customRows--;
-            p2b=false;
-        } else if (p3a&&contains(mouse.x, mouse.y, customB.x+customB.width*5.9/16+1, customB.y+customB.height/1.48, customB.width/8-2, customB.width/8-2)) {
+        } else if (p[4]) {
             customColumns+=10;
-            p3a=false;
-        } else if (p3b&&contains(mouse.x, mouse.y, customB.x+customB.width*5.9/16+1, customB.y+customB.height/1.20875, customB.width/8-2, customB.width/8-2)) {
+        } else if (p[5]) {
             customColumns-=10;
-            p3b=false;
-        } else if (p4a&&contains(mouse.x, mouse.y, customB.x+customB.width*8.1/16+1, customB.y+customB.height/1.48, customB.width/8-2, customB.width/8-2)) {
+        } else if (p[6]) {
             customColumns++;
-            p4a=false;
-        } else if (p4b&&contains(mouse.x, mouse.y, customB.x+customB.width*8.1/16+1, customB.y+customB.height/1.20875, customB.width/8-2, customB.width/8-2)) {
+        } else if (p[7]) {
             customColumns--;
-            p4b=false;
-        } else if (p5a&&contains(mouse.x, mouse.y, customB.x+customB.width*10.9/16+1, customB.y+customB.height/1.48, customB.width/8-2, customB.width/8-2)) {
+        } else if (p[8]) {
             customMines+=10;
-            p5a=false;
-        } else if (p5b&&contains(mouse.x, mouse.y, customB.x+customB.width*10.9/16+1, customB.y+customB.height/1.20875, customB.width/8-2, customB.width/8-2)) {
+        } else if (p[9]) {
             customMines-=10;
-            p5b=false;
-        } else if (p6a&&contains(mouse.x, mouse.y, customB.x+customB.width*13.1/16+1, customB.y+customB.height/1.48, customB.width/8-2, customB.width/8-2)) {
+        } else if (p[10]) {
             customMines++;
-            p6a=false;
-        } else if (p6b&&contains(mouse.x, mouse.y, customB.x+customB.width*13.1/16+1, customB.y+customB.height/1.20875, customB.width/8-2, customB.width/8-2)) {
+        } else if (p[11]) {
             customMines--;
-            p6b=false;
         }
+        p.fill(false);
         customColumns=Math.min(maxColumns, Math.max(minColumns, customColumns));
         customRows=Math.min(maxRows, Math.max(minRows, customRows));
-        customMines=Math.max(minMines, Math.min(Math.min(maxMines, customRows*customColumns-9), customMines));
+        customMines=Math.max(minMines, Math.min(Math.min(maxMines, Math.min(Math.floor(customRows*customColumns*0.85), customRows*customColumns-9)), customMines));
+        for (const b of mbuttons) {
+            if (b.p) {
+                rows=b.r;
+                columns=b.c;
+                mines=b.m;
+                b.p=false;
+                startPlaying();
+            }
+        }
+        if (customB.p) {
+            rows=customRows;
+            columns=customColumns;
+            mines=customMines;
+            customB.p=false;
+            startPlaying();
+        }
         drawMenuButtons();
     } else if (gamePhase==GamePhases.PLAYING) {
         if (mouseDownInBoard) {
@@ -521,14 +499,16 @@ function draw3D(x, y, w, h, topLeftColor=lightGray, centerColor=gray, bottomRigh
 }
 
 function drawTitle() {
-    let titleX=(window.innerWidth-titleBoardWidth)/2;
-    let titleY=titleBoardHeight/2;
+    draw3D(titleX-12, titleY-12, titleBoardWidth+24, titleBoardHeight+24);
+    draw3D(titleX-9, titleY-9, titleBoardWidth+18, titleBoardHeight+18);
+    draw3D(titleX-6, titleY-6, titleBoardWidth+12, titleBoardHeight+12);
+    draw3D(titleX-3, titleY-3, titleBoardWidth+6, titleBoardHeight+6);
     draw3D(titleX, titleY, titleBoardWidth, titleBoardHeight);
     ctx.fillStyle="black";
     ctx.font="42px 'Press Start 2P'";
     ctx.textAlign="center";
     ctx.textBaseline="middle";
-    ctx.fillText("MINESWEEPER", window.innerWidth/2, titleBoardHeight);
+    ctx.fillText("MINESWEEPER", window.innerWidth/2, titleY+titleBoardHeight/2);
 }
 
 async function loadSegmentedFont() {
@@ -549,7 +529,7 @@ function drawCounter(x, y, width, height, num, digits, size) {
     ctx.font=size+"px DSEG7";
     ctx.textAlign="right";
     ctx.textBaseline="middle";
-    ctx.fillStyle="rgba(235, 0, 0, 0.175)";
+    ctx.fillStyle="rgba(235, 0, 0, 0.15)";
     let digs="";
     for (let i=0; i<digits; i++) {
         digs+="8";
@@ -559,13 +539,29 @@ function drawCounter(x, y, width, height, num, digits, size) {
     ctx.fillText(num, x, y+height/2);
 }
 
+function defineMenuButtons() {
+    easyB={width: buttonWidth, height: 75, x: (window.innerWidth-buttonWidth)/2, y: titleY+titleBoardHeight+62.5, t: "Beginner", p: false, o: false, r: 9, c: 9, m: 10, s: 27};
+    mediumB={width: buttonWidth, height: 75, x: (window.innerWidth-buttonWidth)/2, y: easyB.y+100, t: "Intermediate", p: false, o: false, r: 16, c: 16, m: 40, s:20};
+    hardB={width: buttonWidth, height: 75, x: (window.innerWidth-buttonWidth)/2, y: easyB.y+200, t: "Expert", p: false, o: false, r: 16, c: 30, m: 99, s:28};
+    customB={width: buttonWidth, height: customButtonHeight, x: (window.innerWidth-buttonWidth)/2, y: easyB.y+300, t: "Custom", p: false, o: false, r: customRows, c: customColumns, m: customMines, s:28};
+    mbuttons=[easyB, mediumB, hardB];
+}
+
 function drawMenuButtons() {
     if (gamePhase==GamePhases.MENU) {
+        drawMenuPlates();
+        drawTitle();
         for (const b of mbuttons) {
-            b.x=(window.innerWidth-200)/2
-            draw3D(b.x, b.y, b.width, b.height);
+            b.x=(window.innerWidth-buttonWidth)/2
+            if (b.p) {
+                draw3D(b.x-3, b.y-3, b.width+6, b.height+6, darkGray, gray, lightGray);
+                draw3D(b.x, b.y, b.width, b.height, darkGray, gray, lightGray);
+            } else {
+                draw3D(b.x-3, b.y-3, b.width+6, b.height+6);
+                draw3D(b.x, b.y, b.width, b.height);
+            }
             ctx.fillStyle="black";
-            ctx.font="27px 'Press Start 2P'";
+            ctx.font=b.s+"px 'Press Start 2P'";
             ctx.textAlign="center";
             ctx.textBaseline="middle";
             ctx.fillText(b.t, window.innerWidth/2, b.y+b.height/2);
@@ -592,43 +588,39 @@ function drawPlusOrMinusButton(x, y, w, h, t="", p=false) {
 }
 
 function drawCustomButton() {
-    customB.x=(window.innerWidth-200)/2
+    customB.x=(window.innerWidth-buttonWidth)/2
     if (customB.p) {
+        draw3D(customB.x-3, customB.y-3, customB.width+6, customB.height+6, darkGray, gray, lightGray);
         draw3D(customB.x, customB.y, customB.width, customB.height, darkGray, gray, lightGray);
     } else {
+        draw3D(customB.x-3, customB.y-3, customB.width+6, customB.height+6);
         draw3D(customB.x, customB.y, customB.width, customB.height);
     }
     ctx.fillStyle="black";
-    ctx.font="27px 'Press Start 2P'";
+    ctx.font=customB.s+"px 'Press Start 2P'";
     ctx.textAlign="center";
     ctx.textBaseline="middle";
-    ctx.fillText(customB.t, window.innerWidth/2, customB.y+customB.height/7);
+    ctx.fillText(customB.t, window.innerWidth/2, customB.y+customB.height/7.5);
     draw3D(customB.x+customB.width*1/16-3.5, customB.y+customB.height/2.6-3.5, customB.width/4+7, customB.height/4+7, darkGray, gray, lightGray);
     draw3D(customB.x+customB.width*6/16-3.5, customB.y+customB.height/2.6-3.5, customB.width/4+7, customB.height/4+7, darkGray, gray, lightGray);
-    draw3D(customB.x+customB.width*11/16-3.5, customB.y+customB.height/2.6-3.5, customB.width/4+7, customB.height/4+7, darkGray, gray, lightGray);
-    drawCounter(customB.x+customB.width*5/16, customB.y+customB.height/2.6, customB.width/4, customB.height/4, customRows, 2, 31);
-    drawCounter(customB.x+customB.width*10/16, customB.y+customB.height/2.6, customB.width/4, customB.height/4, customColumns, 2, 31);
-    drawCounter(customB.x+customB.width*15/16, customB.y+customB.height/2.6, customB.width/4, customB.height/4, customMines, 2, 31);
+    draw3D(customB.x+customB.width*11/16-3.5, customB.y+customB.height/2.45-3.5, customB.width/4+7, customB.height/5+7, darkGray, gray, lightGray);
+    drawCounter(customB.x+customB.width*5/16, customB.y+customB.height/2.6, customB.width/4, customB.height/4, customRows, 2, 37.5);
+    drawCounter(customB.x+customB.width*10/16, customB.y+customB.height/2.6, customB.width/4, customB.height/4, customColumns, 2, 37.5);
+    drawCounter(customB.x+customB.width*15/16, customB.y+customB.height/2.45, customB.width/4, customB.height/5, customMines, 3, 25);
     ctx.fillStyle="black";
-    ctx.font="13px 'Press Start 2P'";
+    ctx.font="16px 'Press Start 2P'";
     ctx.textAlign="center";
     ctx.textBaseline="middle";
     ctx.fillText("Rows", customB.x+customB.width*3.1/16, customB.y+customB.height/3.3);
     ctx.fillText("Cols", customB.x+customB.width*8.1/16, customB.y+customB.height/3.3);
-    ctx.font="11px 'Press Start 2P'";
+    ctx.font="14px 'Press Start 2P'";
     ctx.fillText("Mines", customB.x+customB.width*13.1/16, customB.y+customB.height/3.25);
-    drawPlusOrMinusButton(customB.x+customB.width*0.9/16+1, customB.y+customB.height/1.48, customB.width/8-2, customB.width/8-2, "plus", p1a);
-    drawPlusOrMinusButton(customB.x+customB.width*0.9/16+1, customB.y+customB.height/1.20875, customB.width/8-2, customB.width/8-2, "", p1b);
-    drawPlusOrMinusButton(customB.x+customB.width*3.1/16+1, customB.y+customB.height/1.48, customB.width/8-2, customB.width/8-2, "plus", p2a);
-    drawPlusOrMinusButton(customB.x+customB.width*3.1/16+1, customB.y+customB.height/1.20875, customB.width/8-2, customB.width/8-2, "", p2b);
-    drawPlusOrMinusButton(customB.x+customB.width*5.9/16+1, customB.y+customB.height/1.48, customB.width/8-2, customB.width/8-2, "plus", p3a);
-    drawPlusOrMinusButton(customB.x+customB.width*5.9/16+1, customB.y+customB.height/1.20875, customB.width/8-2, customB.width/8-2, "", p3b);
-    drawPlusOrMinusButton(customB.x+customB.width*8.1/16+1, customB.y+customB.height/1.48, customB.width/8-2, customB.width/8-2, "plus", p4a);
-    drawPlusOrMinusButton(customB.x+customB.width*8.1/16+1, customB.y+customB.height/1.20875, customB.width/8-2, customB.width/8-2, "", p4b);
-    drawPlusOrMinusButton(customB.x+customB.width*10.9/16+1, customB.y+customB.height/1.48, customB.width/8-2, customB.width/8-2, "plus", p5a);
-    drawPlusOrMinusButton(customB.x+customB.width*10.9/16+1, customB.y+customB.height/1.20875, customB.width/8-2, customB.width/8-2, "", p5b);
-    drawPlusOrMinusButton(customB.x+customB.width*13.1/16+1, customB.y+customB.height/1.48, customB.width/8-2, customB.width/8-2, "plus", p6a);
-    drawPlusOrMinusButton(customB.x+customB.width*13.1/16+1, customB.y+customB.height/1.20875, customB.width/8-2, customB.width/8-2, "", p6b);
+    for (let i=0; i<3; i++) {
+        drawPlusOrMinusButton(customB.x+customB.width*(0.9+5*i)/16+1, customB.y+customB.height/1.48, customB.width/8-2, customB.width/8-2, "plus", p[4*i]);
+        drawPlusOrMinusButton(customB.x+customB.width*(0.9+5*i)/16+1, customB.y+customB.height/1.20875, customB.width/8-2, customB.width/8-2, "", p[1+4*i]);
+        drawPlusOrMinusButton(customB.x+customB.width*(3.1+5*i)/16+1, customB.y+customB.height/1.48, customB.width/8-2, customB.width/8-2, "plus", p[2+4*i]);
+        drawPlusOrMinusButton(customB.x+customB.width*(3.1+5*i)/16+1, customB.y+customB.height/1.20875, customB.width/8-2, customB.width/8-2, "", p[3+4*i]);
+    }
 }
 
 function contains(px, py, x, y, w, h) {
@@ -640,31 +632,54 @@ function contains(px, py, x, y, w, h) {
 }
 
 function drawMenuButton() {
-        menuB.x=(window.innerWidth-200)/2;
-        draw3D(menuB.x, menuB.y, menuB.width, menuB.height);
-        ctx.fillStyle="black";
-        ctx.font="27px 'Press Start 2P'";
-        ctx.textAlign="center";
-        ctx.textBaseline="middle";
-        ctx.fillText(menuB.t, window.innerWidth/2, menuB.y+menuB.height/2);
+    menuB.x=(window.innerWidth-200)/2;
+    draw3D(menuB.x, menuB.y, menuB.width, menuB.height);
+    ctx.fillStyle="black";
+    ctx.font="27px 'Press Start 2P'";
+    ctx.textAlign="center";
+    ctx.textBaseline="middle";
+    ctx.fillText(menuB.t, window.innerWidth/2, menuB.y+menuB.height/2);
+}
+
+function drawMenuPlates() {
+    draw3D((window.innerWidth-buttonWidth)/2-15, easyB.y-15, buttonWidth+30, customB.y+customB.height-easyB.y+30);
+    draw3D((window.innerWidth-buttonWidth)/2-12, easyB.y-12, buttonWidth+24, customB.y+customB.height-easyB.y+24);
+}
+
+function drawHighScores() {
+    let baseX=titleX-highscoreBoardWidth;
+    let baseY=titleY+titleBoardHeight+62.5;
+    draw3D(baseX-3, baseY-3, highscoreBoardWidth+6, highscoreBoardHeight+6);
+    draw3D(baseX, baseY, highscoreBoardWidth, highscoreBoardHeight);
+    draw3D(baseX+9, baseY+9, highscoreBoardWidth-18, 100);
+    draw3D(baseX+12, baseY+12, highscoreBoardWidth-24, 94)
+    ctx.font="34px 'Press Start 2P'";
+    ctx.fillStyle="black";
+    ctx.textAlign="center";
+    ctx.textBaseline="middle";
+    ctx.fillText("HIGH", baseX+highscoreBoardWidth/2, baseY+40);
+    ctx.fillText("SCORES", baseX+highscoreBoardWidth/2, baseY+80);
+
 }
 
 function goToMenu() {
     gamePhase=GamePhases.MENU;
-    customRows=minRows;
-    customColumns=minColumns;
-    customMines=minMines;
+    customRows=9;
+    customColumns=9;
+    customMines=10;
     drawBackground();
+    drawMenuPlates();
     document.fonts.load("56px 'Press Start 2P'").then(()=>{
         drawTitle();
         drawMenuButtons();
+        drawHighScores();
     })
 }
 
 function startPlaying() {
+    gamePhase=GamePhases.PLAYING;
     drawBackground();
     board=new Board(rows, columns, mines, tileSize, borderSize);
-    gamePhase=GamePhases.PLAYING;
     board.draw();
 }
 
@@ -687,14 +702,7 @@ const GameModes=Object.freeze({EASY: "easy", MEDIUM: "medium", HARD: "hard", CUS
 const lightGray="rgb(255, 255, 255)";
 const gray="rgb(192, 192, 192)";
 const darkGray="rgb(128, 128, 128)";
-const easyB={width: 200, height: 75, x: (window.innerWidth-200)/2, y: 200, t: "Easy", p: false, o: false};
-const mediumB={width: 200, height: 75, x: (window.innerWidth-200)/2, y: 300, t: "Medium", p: false, o: false};
-const hardB={width: 200, height: 75, x: (window.innerWidth-200)/2, y: 400, t: "Expert", p: false, o: false};
-const customB={width: 200, height: 185, x: (window.innerWidth-200)/2, y: 500, t: "Custom", p: false, o: false};
-const mbuttons=[easyB, mediumB, hardB];
-let p1a, p1b, p2a, p2b, p3a, p3b, p4a, p4b, p5a, p5b, p6a, p6b, o1a, o1b, o2a, o2b, o3a, o3b, o4a, o4b, o5a, o5b, o6a, o6b;
-let p=[];
-let o=[];
+
 let customRows=1;
 let customColumns=1;
 let customMines=1;
@@ -711,21 +719,36 @@ let rows=0;
 let columns=0;
 let maxRows=16;
 let maxColumns=30;
-let maxMines=99;
+let maxMines=999;
 let minRows=4;
 let minColumns=9;
 let minMines=1;
 let mines=0;
 let tileSize=32;
+let buttonWidth=250;
+let buttonHeight=75;
+let customButtonHeight=225;
 let backgroundTileSize=24;
 let borderSize=16;
-let titleBoardWidth=500;
-let titleBoardHeight=100;
 let style=Styles.LIGHT;
 /** @type {string} */ let gamePhase=GamePhases.MENU;
 /** @type {string} */ let gameMode;
 let board=new Board(rows, columns, mines, tileSize, borderSize);
+let titleBoardWidth=500;
+let titleBoardHeight=100;
+let titleX=(window.innerWidth-titleBoardWidth)/2;
+let titleY=(window.innerHeight-customButtonHeight-362.5-titleBoardHeight)/2;
+let highscoreBoardWidth=250;
+let highscoreBoardHeight=500;
 let menuB={width: 200, height: 75, x: (window.innerWidth-200)/2, y:board.y+board.height+50, t: "Menu", p: false, o: false};
+let easyB={width: buttonWidth, height: 75, x: (window.innerWidth-buttonWidth)/2, y: titleY+titleBoardHeight+62.5, t: "Beginner", p: false, o: false, r: 9, c: 9, m: 10, s: 27};
+let mediumB={width: buttonWidth, height: 75, x: (window.innerWidth-buttonWidth)/2, y: easyB.y+100, t: "Intermediate", p: false, o: false, r: 16, c: 16, m: 40, s:20};
+let hardB={width: buttonWidth, height: 75, x: (window.innerWidth-buttonWidth)/2, y: easyB.y+200, t: "Expert", p: false, o: false, r: 16, c: 30, m: 99, s:28};
+let customB={width: buttonWidth, height: customButtonHeight, x: (window.innerWidth-buttonWidth)/2, y: easyB.y+300, t: "Custom", p: false, o: false, r: customRows, c: customColumns, m: customMines, s:28};
+let mbuttons=[easyB, mediumB, hardB];
+let p1a=false, p1b=false, p2a=false, p2b=false, p3a=false, p3b=false, p4a=false, p4b=false, p5a=false, p5b=false, p6a=false, p6b=false, o1a=false, o1b=false, o2a=false, o2b=false, o3a=false, o3b=false, o4a=false, o4b=false, o5a=false, o5b=false, o6a=false, o6b=false;
+let p=[p1a, p1b, p2a, p2b, p3a, p3b, p4a, p4b, p5a, p5b, p6a, p6b];
+let o=[o1a, o1b, o2a, o2b, o3a, o3b, o4a, o4b, o5a, o5b, o6a, o6b];
 canvas.width=window.innerWidth*devicePixelRatio;
 canvas.height=window.innerHeight*devicePixelRatio;
 canvas.style.width=window.innerWidth+"px";
